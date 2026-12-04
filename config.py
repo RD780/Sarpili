@@ -1,22 +1,34 @@
 # --- DIMENSIUNI GRID ȘI FEREASTRĂ ---
-# Definește dimensiunea unei celule în pixeli (ex: 30)
-# Definește numărul de coloane și rânduri ale tablei (ex: 20 x 20)
-# Definește înălțimea barei de HUD din partea de sus (ex: 60)
-# Calculează lățimea ferestrei (coloane * dimensiune_celula)
-# Calculează înălțimea ferestrei (randuri * dimensiune_celula + inaltime_hud)
+CELL_SIZE = 30
+GRID_COLS = 20
+GRID_ROWS = 20
+HUD_HEIGHT = 60
+
+WINDOW_WIDTH = GRID_COLS * CELL_SIZE
+WINDOW_HEIGHT = GRID_ROWS * CELL_SIZE + HUD_HEIGHT
 
 # --- VITEZĂ ȘI PERFORMANȚĂ ---
-# Definește FPS-ul buclei de randare (ex: 60)
-# Definește intervalul în milisecunde între pașii șarpelui (ex: 150)
+FPS = 60
+SNAKE_STEP_MS = 150
 
-# --- CULORI (tupluri RGB) ---
-# Fundalul barei de HUD și linia de separare
-# Două nuanțe apropiate pentru pătrățelele tablei (efect de șah)
-# Culoarea capului șarpelui și culoarea corpului
-# Culoarea textului și culoarea overlay-ului semi-transparent (RGBA)
+# --- CULORI (RGB / RGBA) ---
+HUD_BG_COLOR = (20, 24, 33)
+HUD_BORDER_COLOR = (50, 60, 80)
+GRID_COLOR_1 = (28, 33, 45)
+GRID_COLOR_2 = (34, 40, 54)
+SNAKE_HEAD_COLOR = (74, 222, 128)
+SNAKE_BODY_COLOR = (34, 197, 94)
+TEXT_COLOR = (241, 245, 249)
+OVERLAY_COLOR = (10, 12, 18, 175)
 
 # --- STĂRI ALE JOCULUI ---
-# Constante sau Enum pentru: MENU, PLAYING, PAUSED, GAME_OVER
+STATE_MENU = "menu"
+STATE_PLAYING = "playing"
+STATE_PAUSED = "paused"
+STATE_GAME_OVER = "game_over"
 
 # --- DIRECȚII ---
-# Tupluri (dx, dy) pentru: UP, DOWN, LEFT, RIGHT
+UP = (0, -1)
+DOWN = (0, 1)
+LEFT = (-1, 0)
+RIGHT = (1, 0)

@@ -1,13 +1,22 @@
+import pygame
+import config
+from board import Board
+
 class Game:
     def __init__(self):
-        # 1. Inițializează Pygame (inclusiv modulul de fonturi)
-        # 2. Creează fereastra cu dimensiunile din config și setează titlul ei
-        # 3. Inițializează ceasul (Clock) pentru limitarea la 60 FPS
+        pygame.init()
+        self.screen = pygame.display.set_mode((config.WINDOW_WIDTH, config.WINDOW_HEIGHT))
+        pygame.display.set_caption("Snake")
+        self.clock = pygame.time.Clock()
+        self.running = True
+
+        self.board = Board(self.screen)
+
+
         # 4. Definește un eveniment custom (USEREVENT) pentru pasul șarpelui
         #    și pornește timer-ul cu intervalul din config
         # 5. Instanțiază obiectul Board și obiectul Snake (sau un mock pentru test)
         # 6. Inițializează variabilele jocului: state = MENU, score = 0, running = True
-        pass
 
     def reset_game(self):
         # 1. Reinițializează obiectul Snake în poziția de start
@@ -17,13 +26,13 @@ class Game:
         pass
 
     def handle_events(self):
-        # 1. Parcurge toate evenimentele din coada Pygame
-        # 2. Dacă evenimentul este QUIT -> setează running = False
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                self.running = False
         # 3. Dacă evenimentul este timer-ul de mișcare ȘI starea este PLAYING:
         #    -> apelează update_game_tick()
         # 4. Dacă evenimentul este KEYDOWN:
         #    -> apelează handle_keydown(event.key)
-        pass
 
     def handle_keydown(self, key):
         # 1. Dacă starea este MENU:
@@ -45,15 +54,20 @@ class Game:
         pass
 
     def run(self):
-        # 1. Pornește bucla principală: cât timp running este True
-        # 2. Apelează handle_events() pentru a procesa tastele și timer-ul
+        while self.running:
+            self.handle_events()
+            self.screen.fill(config.HUD_BG_COLOR)
+            self.board.draw_grid()
+            pygame.display.flip()
+            self.clock.tick(config.FPS)
+
+        pygame.quit()
         # 3. Apelează board.render(...) cu starea, corpul șarpelui și scorul curent
         # 4. Actualizează fereastra (display flip/update)
         # 5. Limitează iterația la FPS-ul din config folosind clock.tick(...)
         # 6. După ieșirea din buclă, închide curat Pygame (pygame.quit)
-        pass
 
 
 if __name__ == "__main__":
-    # Creează instanța Game și pornește metoda run()
-    pass
+    game = Game()
+    game.run()
