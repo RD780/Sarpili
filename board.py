@@ -4,9 +4,9 @@ import config
 class Board:
     def __init__(self, screen):
         self.screen = screen
-        # 1. Salvează referința către suprafața ferestrei (screen)
-        # 2. Inițializează fonturile necesare (un font mic pentru HUD,
-        #    unul mare pentru titluri de overlay și unul mediu pentru subtitluri)
+        self.font_hud = pygame.font.SysFont(None, 28)
+        self.font_title = pygame.font.SysFont(None, 60)
+        self.font_subtitle = pygame.font.SysFont(None, 28)
 
     def grid_to_pixels(self, grid_x, grid_y):
         pixel_x = grid_x * config.CELL_SIZE
@@ -20,7 +20,7 @@ class Board:
         if padding > 0:
             celula.left = px + padding
             celula.top = py + padding
-            celula.width = celula.height = cconfig.CELL_SIZE - 2 * padding
+            celula.width = celula.height = config.CELL_SIZE - 2 * padding
 
         pygame.draw.rect(self.screen, color, celula)
 
@@ -31,38 +31,61 @@ class Board:
                     self.draw_cell(x, y, config.GRID_COLOR_1)
                 else:
                     self.draw_cell(x, y, config.GRID_COLOR_2)
-        # 1. Parcurge fiecare coloană (x) și fiecare rând (y) al grilei
-        # 2. Alege una dintre cele două culori ale tablei în funcție de (x + y) % 2
-        # 3. Apelează draw_cell pentru a desena pătrățelul respectiv
 
     def draw_hud(self, score, state):
-        # 1. Desenează dreptunghiul de fundal al barei de HUD în partea de sus (y = 0)
-        # 2. Desenează o linie subțire de separare între HUD și tabla de joc
-        # 3. Randează textul cu scorul curent (ex: aliniat la stânga)
-        # 4. Randează un text placeholder în dreapta (ex: starea curentă sau
-        #    zona rezervată pentru viitorul power-up activ)
-        pass
+        hud = pygame.Rect(0, 0, config.WINDOW_WIDTH, config.HUD_HEIGHT)
+        pygame.draw.rect(self.screen, config.HUD_BG_COLOR, hud)
+
+        pygame.draw.line(self.screen, config.HUD_BORDER_COLOR, (0, config.HUD_HEIGHT),
+                         (config.WINDOW_WIDTH, config.HUD_HEIGHT), 2)
+
+        score_surface = self.font_hud.render(f"Score: {score}", True, config.TEXT_COLOR)
+        score_rect = score_surface.get_rect(midleft=(20, config.HUD_HEIGHT // 2))
+        self.screen.blit(score_surface, score_rect)
+
+        state_surface = self.font_hud.render(f"State: {state.replace('_', ' ').upper()}", True, config.TEXT_COLOR)
+        state_rect = state_surface.get_rect(midright=(config.WINDOW_WIDTH - 20, config.HUD_HEIGHT // 2))
+        self.screen.blit(state_surface, state_rect)
 
     def draw_snake(self, snake_body):
-        # 1. Verifică dacă lista de segmente nu este goală
-        # 2. Desenează primul element (capul) cu culoarea distinctă de cap
-        #    folosind draw_cell (cu un mic padding)
-        # 3. Parcurge restul segmentelor (de la indexul 1 încolo) și desenează-le
-        #    cu culoarea corpului
-        pass
+        if not snake_body:
+            return
+
+        x,y = snake_body[0]
+        self.draw_cell(x, y, config.SNAKE_HEAD_COLOR, padding = 2)
+
+        for i, (x, y) in enumerate(snake_body):
+            if i != 0:
+                self.draw_cell(x, y, config.SNAKE_BODY_COLOR, padding=2)
+
+    def draw_apple(self, apple_pos):
+        if not apple_pos:
+            return
+
+        self.draw_cell(apple_pos[0], apple_pos[1], config.APPLE_COLOR, padding = 4)
 
     def draw_overlay(self, title, subtitle):
-        # 1. Creează o suprafață semi-transparentă (cu canal alpha) de dimensiunea ferestrei
-        #    și afișeaz-o peste tablă, ca fundalul să rămână vizibil estompat
-        # 2. Randează textul principal (title) centrat pe ecran
-        # 3. Randează textul secundar (subtitle) centrat sub titlu
-        pass
+        overlay = pygame.Surface((config.WINDOW_WIDTH, config.WINDOW_HEIGHT), pygame.SRCALPHA)
+        overlay.fill(config.OVERLAY_COLOR)
+        self.screen.blit(overlay, (0, 0))
 
-    def render(self, state, snake_body, score):
-        # 1. Apelează draw_grid() pentru a redesena fundalul tablei
-        # 2. Apelează draw_snake(snake_body) pentru a desena șarpele peste tablă
-        # 3. Apelează draw_hud(score, state) pentru bara de sus
-        # 4. Dacă starea este MENU, apelează draw_overlay cu mesajul de start
-        # 5. Dacă starea este PAUSED, apelează draw_overlay cu mesajul de pauză
-        # 6. Dacă starea este GAME_OVER, apelează draw_overlay cu scorul și mesajul de restart
-        pass
+        title_surface = self.font_title.render(title, True, config.TEXT_COLOR)
+        title_rect = title_surface.get_rect(center=(config.WINDOW_WIDTH // 2, config.WINDOW_HEIGHT // 2 - 30))
+        self.screen.blit(title_surface, title_rect)
+
+        subtitle_surface = self.font_subtitle.render(subtitle, True, config.TEXT_COLOR)
+        subtitle_rect = subtitle_surface.get_rect(center=(config.WINDOW_WIDTH // 2, config.WINDOW_HEIGHT // 2 + 25))
+        self.screen.blit(subtitle_surface, subtitle_rect)
+
+    def render(self, state, snake_body, apple_pos, score):
+        self.draw_grid()
+        self.draw_apple(apple_pos)
+        self.draw_snake(snake_body)
+        self.draw_hud(score, state)
+
+        if state == config.STATE_MENU:
+            self.draw_overlay("SNAKE", "Press SPACE to start")
+        elif state == config.STATE_PAUSED:
+            self.draw_overlay("PAUSED", "Press P to resume")
+        elif state == config.STATE_GAME_OVER:
+            self.draw_overlay("GAME OVER", f"Score: {score} | Press R to restart")
