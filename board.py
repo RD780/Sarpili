@@ -109,9 +109,18 @@ class Board:
         for x, y in snake_body[1:]:
             self.draw_cell(x, y, config.SNAKE_BODY_COLOR, padding=2)
 
-    def draw_apple(self, apple_pos):
+    def draw_apple(self, apple_pos,tip):
+        color=config.APPLE_COLOR
+        if tip =="normal":
+            color=config.APPLE_COLOR
+        elif tip == "aur":
+            color=config.APPLE_GOLD_COLOR
+        elif tip == "otravit":
+            color=config.APPLE_POISON_COLOR
+        elif tip == "dietetic":
+            color=config.APPLE_DIET_COLOR
         if apple_pos:
-            self.draw_cell(*apple_pos, config.APPLE_COLOR, padding=4)
+            self.draw_cell(*apple_pos, color, padding=4)
 
     def draw_overlay(self, title, subtitle):
         overlay = pygame.Surface((config.WINDOW_WIDTH, config.WINDOW_HEIGHT), pygame.SRCALPHA)
@@ -132,12 +141,13 @@ class Board:
             line_surface = self.font_subtitle.render(line, True, color)
             self.screen.blit(line_surface, line_surface.get_rect(center=(center_x, first_line_y + index * 34)))
 
-    def render(self, state, snake_body, apple_pos, score, walls=None, portals=None,
+    def render(self, state, snake_body,apple_pos,apple_tip,apple2_pos,apple2_tip, score, walls=None, portals=None,
                cyclic=False, walls_enabled=False, portals_enabled=False):
         self.draw_grid()
         self.draw_walls(walls)
         self.draw_portals(portals)
-        self.draw_apple(apple_pos)
+        self.draw_apple(apple_pos,apple_tip)
+        self.draw_apple(apple2_pos,apple2_tip)
         self.draw_snake(snake_body)
         self.draw_hud(score, state, cyclic)
         self.draw_border(cyclic)

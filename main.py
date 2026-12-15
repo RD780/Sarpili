@@ -29,6 +29,10 @@ class Game:
         self.score = 0
         self.snake = Snake()
         self.apple = Apple()
+        self.apple2=Apple()
+        self.apple_eaten=0
+        self.apple.ticks=0
+        self.faster=config.SNAKE_STEP_MS
         self.MOVE_EVENT = pygame.USEREVENT + 1
         pygame.time.set_timer(self.MOVE_EVENT, config.SNAKE_STEP_MS)
 
@@ -95,6 +99,8 @@ class Game:
     def return_to_menu(self):
         self.state = config.STATE_MENU
         self.score = 0
+        self.apple_eaten=0
+        self.faster=config.SNAKE_STEP_MS
         self.snake.reset()
         self.refresh_board_objects()
 
@@ -104,6 +110,9 @@ class Game:
         self.snake.reset()
         self.refresh_board_objects()
         self.apple.respawn(self.get_occupied_cells())
+        self.apple_eaten = 0
+        self.faster = config.SNAKE_STEP_MS
+        self.apple2.respawn(self.get_occupied_cells()|{self.apple.pos})
         pygame.time.set_timer(self.MOVE_EVENT, config.SNAKE_STEP_MS)
 
     def handle_events(self):
@@ -161,12 +170,38 @@ class Game:
             if self.snake.body[0] == pos_b:
                 self.snake.body[0] = pos_a
                 break
-
-        if self.snake.body[0] == self.apple.pos:
-            self.snake.grow()
-            self.score += 1
-            self.apple.respawn(self.get_occupied_cells())
-
+        for apple in (self.apple,self.apple2):
+            apple.ticks+=1
+            if self.snake.body[0] == apple.pos:
+                if apple.tip == "normal" :
+                    self.snake.grow()
+                    self.score += 1
+                    self.apple_eaten += 1
+                    if self.apple_eaten % 5 ==0:
+                        self.faster=max(60,self.faster-5)
+                        pygame.time.set_timer(pygame.USEREVENT+1, self.faster)
+                elif apple.tip == "aur" :
+                    self.snake.grow()
+                    self.score += 3
+                    self.apple_eaten += 1
+                    if self.apple_eaten % 5 ==0:
+                        self.faster=max(60,self.faster-5)
+                        pygame.time.set_timer(pygame.USEREVENT+1, self.faster)
+                elif apple.tip == "otravit" :
+                    self.snake.shrink()
+                    self.score =max(0, self.score - 2)
+                elif apple.tip == "dietetic" :
+                    self.snake.shrink()
+                    self.score +=1
+                    self.apple_eaten += 1
+                    if self.apple_eaten % 5 ==0:
+                        self.faster=max(60,self.faster-5)
+                        pygame.time.set_timer(pygame.USEREVENT+1, self.faster)
+                apple.respawn(self.get_occupied_cells()|{self.apple.pos,self.apple2.pos})
+            else:
+                if apple.tip != "normal" :
+                    if apple.ticks>=40:
+                        apple.respawn(self.get_occupied_cells()|{self.apple.pos,self.apple2.pos})
         if self.snake.is_dead() or self.snake.body[0] in self.walls:
             self.state = config.STATE_GAME_OVER
 
@@ -178,6 +213,9 @@ class Game:
                 self.state,
                 self.snake.body,
                 self.apple.pos,
+                self.apple.tip,
+                self.apple2.pos,
+                self.apple2.tip,
                 self.score,
                 walls=self.walls,
                 portals=self.portals,

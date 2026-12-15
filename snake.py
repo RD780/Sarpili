@@ -35,17 +35,26 @@ class Snake:
     def grow(self):
         self.should_grow = True
 
+    def shrink(self):
+        if len(self.body)>2:
+            return
+        self.body.pop()
+
     def is_dead(self):
         cap_x, cap_y = self.body[0]
         out_of_bounds = not (0 <= cap_x < config.GRID_COLS and 0 <= cap_y < config.GRID_ROWS)
         return out_of_bounds or (cap_x, cap_y) in self.body[1:]
 
-
+tip_mere=["normal","aur","otravit","dietetic"]
 class Apple:
     def __init__(self):
         self.pos = (15, 10)
+        self.tip="normal"
+        self.ticks=0
 
     def respawn(self, occupied):
+        self.ticks=0
+        self.tip=random.choices(tip_mere,[60,15,10,15])[0]
         if len(occupied) >= config.GRID_COLS * config.GRID_ROWS:
             return
         while True:
